@@ -1,25 +1,292 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Calculadora</title>
     <style>
-        body {
-            background: black;
-        color:white;
-        font-size: 50px;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        p {
-            font-size: 30px;
-            color: red
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
         }
-        
+
+        .calculadora {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .pantalla {
+            width: 100%;
+            height: 80px;
+            font-size: 2.5em;
+            text-align: right;
+            padding: 0 20px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            outline: none;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: default;
+        }
+
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .boton {
+            height: 60px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .boton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .boton:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .numero, .decimal {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .operador {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .operador:hover {
+            background: #ff5252;
+        }
+
+        .igual {
+            background: #4ecdc4;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .igual:hover {
+            background: #26a69a;
+        }
+
+        .clear {
+            background: #ffa726;
+            color: white;
+        }
+
+        .clear:hover {
+            background: #ff9800;
+        }
+
+        .cero {
+            grid-column: span 2;
+        }
+
+        .titulo {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 480px) {
+            .calculadora {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .pantalla {
+                height: 60px;
+                font-size: 2em;
+                padding: 0 15px;
+            }
+            
+            .boton {
+                height: 50px;
+                font-size: 1em;
+            }
+            
+            .botones {
+                gap: 10px;
+            }
+        }
     </style>
 </head>
 <body>
-    ESTA ES LA PAGINA DE JOSE VALDES
-    <p>ESTA ES LA ACTUALIZACION DE LA PAGINA WEB</p>
+    <div class="calculadora">
+        <h1 class="titulo">Calculadora</h1>
+        <input type="text" class="pantalla" id="pantalla" readonly>
+        <div class="botones">
+            <button class="boton clear" onclick="limpiar()">C</button>
+            <button class="boton clear" onclick="borrar()">⌫</button>
+            <button class="boton operador" onclick="agregar('/')">/</button>
+            <button class="boton operador" onclick="agregar('*')">×</button>
+            
+            <button class="boton numero" onclick="agregar('7')">7</button>
+            <button class="boton numero" onclick="agregar('8')">8</button>
+            <button class="boton numero" onclick="agregar('9')">9</button>
+            <button class="boton operador" onclick="agregar('-')">-</button>
+            
+            <button class="boton numero" onclick="agregar('4')">4</button>
+            <button class="boton numero" onclick="agregar('5')">5</button>
+            <button class="boton numero" onclick="agregar('6')">6</button>
+            <button class="boton operador" onclick="agregar('+')">+</button>
+            
+            <button class="boton numero" onclick="agregar('1')">1</button>
+            <button class="boton numero" onclick="agregar('2')">2</button>
+            <button class="boton numero" onclick="agregar('3')">3</button>
+            <button class="boton igual" onclick="calcular()" rowspan="2">=</button>
+            
+            <button class="boton numero cero" onclick="agregar('0')">0</button>
+            <button class="boton decimal" onclick="agregar('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let pantalla = document.getElementById('pantalla');
+        let operacionActual = '';
+        let operacionCompleta = false;
+
+        function agregar(valor) {
+            if (operacionCompleta) {
+                if (['+', '-', '*', '/'].includes(valor)) {
+                    operacionCompleta = false;
+                } else {
+                    limpiar();
+                    operacionCompleta = false;
+                }
+            }
+
+            // Evitar operadores consecutivos
+            if (['+', '-', '*', '/'].includes(valor)) {
+                const ultimo = operacionActual[operacionActual.length - 1];
+                if (['+', '-', '*', '/'].includes(ultimo)) {
+                    operacionActual = operacionActual.slice(0, -1);
+                }
+            }
+
+            // Evitar múltiples puntos decimales
+            if (valor === '.') {
+                const partes = operacionActual.split(/[\+\-\*\/]/);
+                const ultimaParte = partes[partes.length - 1];
+                if (ultimaParte.includes('.')) {
+                    return;
+                }
+            }
+
+            // Evitar punto decimal al inicio
+            if (valor === '.' && (operacionActual === '' || ['+', '-', '*', '/'].includes(operacionActual[operacionActual.length - 1]))) {
+                valor = '0.';
+            }
+
+            operacionActual += valor;
+            pantalla.value = operacionActual;
+        }
+
+        function limpiar() {
+            operacionActual = '';
+            pantalla.value = '';
+            operacionCompleta = false;
+        }
+
+        function borrar() {
+            operacionActual = operacionActual.slice(0, -1);
+            pantalla.value = operacionActual;
+            operacionCompleta = false;
+        }
+
+        function calcular() {
+            if (operacionActual === '') return;
+
+            try {
+                // Reemplazar × por * para el cálculo
+                let expresion = operacionActual.replace(/×/g, '*');
+                
+                // Evaluar la expresión de forma segura
+                let resultado = Function('"use strict"; return (' + expresion + ')')();
+                
+                // Redondear el resultado para evitar problemas de precisión
+                resultado = Math.round(resultado * 100000000) / 100000000;
+                
+                pantalla.value = resultado;
+                operacionActual = resultado.toString();
+                operacionCompleta = true;
+            } catch (error) {
+                pantalla.value = 'Error';
+                operacionActual = '';
+                operacionCompleta = false;
+            }
+        }
+
+        // Soporte para teclado
+        document.addEventListener('keydown', function(event) {
+            const tecla = event.key;
+            
+            if ('0123456789'.includes(tecla)) {
+                agregar(tecla);
+            } else if (tecla === '.') {
+                agregar('.');
+            } else if (tecla === '+') {
+                agregar('+');
+            } else if (tecla === '-') {
+                agregar('-');
+            } else if (tecla === '*') {
+                agregar('*');
+            } else if (tecla === '/') {
+                event.preventDefault();
+                agregar('/');
+            } else if (tecla === 'Enter' || tecla === '=') {
+                event.preventDefault();
+                calcular();
+            } else if (tecla === 'Escape' || tecla.toLowerCase() === 'c') {
+                limpiar();
+            } else if (tecla === 'Backspace') {
+                event.preventDefault();
+                borrar();
+            }
+        });
+
+        // Prevenir el menú contextual en la pantalla
+        pantalla.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        // Seleccionar todo el texto cuando se hace clic en la pantalla
+        pantalla.addEventListener('click', function() {
+            this.select();
+        });
+    </script>
 </body>
 </html>
